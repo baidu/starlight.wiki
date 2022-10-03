@@ -13,7 +13,16 @@ Starlight 是一套面向云原生的微服务通信框架，兼容Spring生态�
 * 高性能远程通信：Starlight基于多路复用的NIO框架封装底层通性能力，提供高性能高并发网络通信能力
 * 易于使用：无需处理protobuf编译过程，通过原生Java接口和POJO对象加上类级别的注解，类似Java RMI和Spring MVC使用体验，即可实现brpc二进制协议的Server和Client；支持无损升级、异常实例摘除；规范化的日志可以秒级定位超时问题、序列化失败问题
 
-# 快速入门
+# 快速开始
+## 非Spring场景（例如Spark，或者更编程化的控制RPC通信）
+### 不使用proto编译
+
+### 使用proto编译
+
+## SpringBoot场景（类似Spring MVC）
+
+## SpringCloud场景（完整的微服务应用）
+
 
 # 微信交流群
 添加管理员olivaw2077帮忙加群，备注starlight
