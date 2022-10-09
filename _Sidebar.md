@@ -2,7 +2,8 @@
 * [Starlight 介绍](https://github.com/baidu/starlight/wiki/Home)
 
 ## Getting Started
-* [Quick Start](https://github.com/baidu/starlight/wiki/Quick-Start)
+* [快速开始](https://github.com/baidu/starlight/wiki/Quick-Start)
+* [如何构建](https://github.com/baidu/starlight/wiki/Build)
 
 ## Design Documment
 
