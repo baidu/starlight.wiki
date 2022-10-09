@@ -131,22 +131,6 @@ public class DemoConsumerApp {
                             </inputDirectories>
                         </configuration>
                     </execution>
-                    <execution>
-                        <id>generate-test-sources</id>
-                        <phase>generate-test-sources</phase>
-                        <goals>
-                            <goal>run</goal>
-                        </goals>
-                        <configuration>
-                            <protocVersion>2.5.0</protocVersion>
-                            <includeStdTypes>true</includeStdTypes>
-                            <addSources>none</addSources>
-                            <outputDirectory>src/test/java</outputDirectory>
-                            <inputDirectories>
-                                <include>src/test/proto</include>
-                            </inputDirectories>
-                        </configuration>
-                    </execution>
                 </executions>
             </plugin>
 
