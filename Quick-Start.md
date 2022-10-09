@@ -110,7 +110,7 @@ public class DemoConsumerApp {
             <plugin>
                 <groupId>com.github.os72</groupId>
                 <artifactId>protoc-jar-maven-plugin</artifactId>
-                <version>3.6.0.1</version>
+                <version>3.11.4</version>
                 <executions>
                     <execution>
                         <id>generate-sources</id>
@@ -119,8 +119,6 @@ public class DemoConsumerApp {
                             <goal>run</goal>
                         </goals>
                         <configuration>
-                            <!--仅支持pb2.5-->
-                            <protocVersion>2.5.0</protocVersion>
                             <addSources>none</addSources>
                             <includeStdTypes>true</includeStdTypes>
                             <!--proto文件编译生成的Java类存放位置-->
