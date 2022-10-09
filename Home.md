@@ -51,17 +51,7 @@ public class UserServiceImpl implements UserService {
     public User getUser(Long userId) {
         User user = new User();
         user.setUserId(userId);
-        user.setUserName("User1");
-        user.setBalance(1000.21d);
         user.setGender(Gender.MALE);
-        List<String> tags = new LinkedList<>();
-        tags.add("fgh");
-        tags.add("123123");
-        user.setTags(tags);
-        List<ExtInfo> extInfos = new LinkedList<>();
-        ExtInfo extInfo = new ExtInfo("hobby", "learn");
-        extInfos.add(extInfo);
-        user.setExtInfos(extInfos);
         user.setMap(Collections.singletonMap("key", new Address("Beijing")));
         return user;
     }
@@ -235,24 +225,12 @@ public class BrpcProtoConsumer {
         UserPb.UserProto user = UserPb.UserProto.newBuilder()
                 .setUserId(12L)
                 .setUserName("Brpc User")
-                .setAge(12)
-                .setAlive(true)
-                .setBalance(123.12d)
-                .setSex(UserPb.SexProto.FEMALE)
-                .setSalary(121.4f)
-                .setAddress(UserPb.AddressProto.newBuilder().setAddress("Beijing").build())
-                .addAllTags(Arrays.asList("BrpcTag1", "BrpcTags2"))
                 .addExtInfos(extInfoProto)
                 .build();
 
-        try {
-            UserPb.UserProto result = userService.Echo(user);
-            System.out.println("User result is " + result);
-        } catch (Exception e) {
-            System.out.println("Exception occur");
-            e.printStackTrace();
-        }
-
+        UserPb.UserProto result = userService.Echo(user);
+        System.out.println("User result is " + result);
+      
         clusterClient.destroy();
         System.exit(0);
     }
