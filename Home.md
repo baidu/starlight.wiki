@@ -196,12 +196,12 @@ public class DemoConsumerApp {
 ```
 2. 客户端创建公共接口
 
-客户端依照proto文件手写Java接口作为与服务端交互的接口，methodName需与proto文件中一致，接口名不做要求
+客户端依照proto文件手写Java接口作为与服务端交互的接口，methodName需与proto文件中一致，接口名不做要求，参数与返回值为上步生成的Java类。
 
 ```Java
 public interface UserProtoService {
     // UserPb.UserProto为proto编译插件生成的类
-    // updateUser与proto文件定义的方法名一致
+    // Echo与proto文件定义的方法名一致
     UserPb.UserProto Echo(UserPb.UserProto user);
 }
 ```
