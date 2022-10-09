@@ -113,16 +113,11 @@ public class DemoConsumerApp {
                 <version>3.11.4</version>
                 <executions>
                     <execution>
-                        <id>generate-sources</id>
                         <phase>generate-sources</phase>
                         <goals>
                             <goal>run</goal>
                         </goals>
                         <configuration>
-                            <addSources>none</addSources>
-                            <includeStdTypes>true</includeStdTypes>
-                            <!--proto文件编译生成的Java类存放位置-->
-                            <outputDirectory>src/main/java</outputDirectory>
                             <inputDirectories>
                                 <!--proto文件存放位置-->
                                 <include>src/main/proto</include>
