@@ -1,22 +1,16 @@
-- [A. 非Spring场景（例如Spark，或者更编程化的控制RPC通信）](#a--spring-----spark----------rpc---)
-  * [1. 不使用protoc编译](#1----protoc--)
-    + [1.1 添加maven依赖](#11---maven--)
-    + [1.2 为服务端和消费端创建公共接口](#12---------------)
-    + [1.3 服务端编写业务逻辑并启动](#13-------------)
-    + [1.4 客户端创建并发起调用](#14-----------)
-  * [2. 使用protoc编译](#2---protoc--)
-    + [2.1 添加maven依赖](#21---maven--)
-    + [2.2 客户端创建公共接口](#22----------)
-    + [2.3 客户端创建并发起调用](#23-----------)
-- [B. SpringBoot场景（类似Spring MVC）](#b-springboot-----spring-mvc-)
-- [C. SpringCloud场景（完整的微服务应用）](#c-springcloud------------)
-
-# A. 非Spring场景（例如Spark，或者更编程化的控制RPC通信）
-## 1. 不使用protoc编译
-
-Java POJO类定义调用API。用于Java语言间调用，以及跨语言proto文件可手动翻译为Java接口和POJO对象。
-
-### 1.1 添加maven依赖
+- [1. 非Spring场景（例如Spark，或者更编程化的控制RPC通信）](#1-非spring场景例如spark或者更编程化的控制rpc通信)
+  - [1.1 不使用protoc编译](#11-不使用protoc编译)
+    - [a. 为服务端和消费端创建公共接口](#a-为服务端和消费端创建公共接口)
+    - [b. 服务端编写业务逻辑并启动](#b-服务端编写业务逻辑并启动)
+    - [c. 客户端创建并发起调用](#c-客户端创建并发起调用)
+  - [1.2 使用protoc编译](#12-使用protoc编译)
+    - [a. 添加maven插件](#a-添加maven插件)
+    - [b. 客户端创建公共接口](#b-客户端创建公共接口)
+    - [c. 客户端创建并发起调用](#c-客户端创建并发起调用-1)
+- [2. SpringBoot场景（类似Spring MVC）](#2-springboot场景类似spring-mvc)
+- [3. SpringCloud场景（完整的微服务应用）](#3-springcloud场景完整的微服务应用)
+# 1. 非Spring场景（例如Spark，或者更编程化的控制RPC通信）
+`maven依赖`
 ``` xml
 <dependency>
     <groupId>com.baidu.cloud</groupId>
@@ -24,23 +18,17 @@ Java POJO类定义调用API。用于Java语言间调用，以及跨语言proto�
     <version>${最新版本}</version>
 </dependency>
 ```
-### 1.2 为服务端和消费端创建公共接口
-
-`跨语言场景按照proto文件定义翻译为Java接口与POJO定义`
-
-`src/main/java/com/baidu/cloud/demo/api/UserService.java`
-
-``` Java
+## 1.1 不使用protoc编译
+Java POJO类定义调用API。用于Java语言间调用，以及跨语言proto文件可手动翻译为Java接口和POJO对象。
+### a. 为服务端和消费端创建公共接口
+`跨语言场景按照proto文件定义翻译为Java接口与POJO定义` [UserService.java](https://github.com/baidu/starlight/blob/69a1dfc6147427de6f6b307de1104a217f582550/examples/demo-api/src/main/java/com/baidu/cloud/demo/api/UserService.java#L32)
+```Java
 public interface UserService {
     User getUser(Long userId);
 }
 ```
-### 1.3 服务端编写业务逻辑并启动
-
-编写业务逻辑
-
-`src/main/java/com/baidu/cloud/demo/provider/service/UserServiceImpl.java`
-
+### b. 服务端编写业务逻辑并启动
+`编写业务逻辑` [UserServiceImpl.java](https://github.com/baidu/starlight/blob/69a1dfc6147427de6f6b307de1104a217f582550/examples/java-examples/demo-provider/src/main/java/com/baidu/cloud/demo/provider/service/UserServiceImpl.java#L33)
 ```Java
 public class UserServiceImpl implements UserService {
     @Override
@@ -53,11 +41,7 @@ public class UserServiceImpl implements UserService {
     }
 }
 ```
-
-启动server
-
-`src/main/java/com/baidu/cloud/demo/provider/DemoProviderApp.java`
-
+`启动server` [DemoProviderApp.java](https://github.com/baidu/starlight/blob/69a1dfc6147427de6f6b307de1104a217f582550/examples/java-examples/demo-provider/src/main/java/com/baidu/cloud/demo/provider/DemoProviderApp.java#L28)
 ```Java
 public class DemoProviderApp {
     public static void main(String[] args) {
@@ -82,11 +66,8 @@ public class DemoProviderApp {
     }
 }
 ```
-
-### 1.4 客户端创建并发起调用
-
-`src/main/java/com/baidu/cloud/demo/consumer/DemoConsumerApp.java`
-
+### c. 客户端创建并发起调用
+[DemoConsumerApp.java](https://github.com/baidu/starlight/blob/69a1dfc6147427de6f6b307de1104a217f582550/examples/java-examples/demo-consumer/src/main/java/com/baidu/cloud/demo/consumer/DemoConsumerApp.java#L29)
 ```Java
 public class DemoConsumerApp {
 
@@ -116,21 +97,13 @@ public class DemoConsumerApp {
     }
 }
 ```
-## 2. 使用protoc编译
-
+## 1.2 使用protoc编译
 编译proto文件为调用API。特用于客户端跨语言调用时，proto文件复杂无法手动翻译为POJO类。
-
-### 2.1 添加maven依赖
+### a. 添加maven插件
 
 按照如下添加并配置protoc-jar-maven-plugin，执行maven compile将proto文件编译为Java类。
 
-``` xml
-<dependency>
-    <groupId>com.baidu.cloud</groupId>
-    <artifactId>starlight-all</artifactId>
-    <version>${最新版本}</version>
-</dependency>
-
+```xml
     <build>
         <plugins>
             <!--编译proto文件为Java对象-->
@@ -180,10 +153,8 @@ public class DemoConsumerApp {
         </plugins>
     </build>
 ```
-### 2.2 客户端创建公共接口
-
+### b. 客户端创建公共接口
 客户端依照proto文件手写Java接口作为与服务端交互的接口，methodName需与proto文件中一致，接口名不做要求，参数与返回值为上步生成的Java类。
-
 ```Java
 public interface UserProtoService {
     // UserPb.UserProto为proto编译插件生成的类
@@ -191,8 +162,7 @@ public interface UserProtoService {
     UserPb.UserProto Echo(UserPb.UserProto user);
 }
 ```
-
-### 2.3 客户端创建并发起调用
+### c. 客户端创建并发起调用
 ```Java
 public class BrpcProtoConsumer {
 
@@ -232,6 +202,6 @@ public class BrpcProtoConsumer {
     }
 }
 ```
-# B. SpringBoot场景（类似Spring MVC）
+# 2. SpringBoot场景（类似Spring MVC）
 
-# C. SpringCloud场景（完整的微服务应用）
+# 3. SpringCloud场景（完整的微服务应用）
