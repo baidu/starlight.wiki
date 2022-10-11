@@ -332,7 +332,7 @@ public class SpringCloudConsumerApp {
     }
 }
 ```
-`发现并调用`
+`服务发现与调用`
 
 默认的服务发现行为将从localhost:8500发现服务实例
 ```java
