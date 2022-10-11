@@ -333,6 +333,7 @@ public class SpringCloudConsumerApp {
 }
 ```
 `发现并调用`
+
 默认的服务发现行为将从localhost:8500发现服务实例
 ```java
 @RpcProxy(name = "springcloud-demo-provider") // 指定服务端名称
