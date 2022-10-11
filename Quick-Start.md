@@ -8,7 +8,7 @@
     * [a. 添加maven插件](#a-添加maven插件)
     * [b. 客户端创建公共接口](#b-客户端创建公共接口)
     * [c. 客户端创建并发起调用](#c-客户端创建并发起调用)
-* [2. SpringBoot场景（类似Spring MVC）](#2-springbootspring-mvc)
+* [2. SpringBoot场景（类似Spring MVC）](#2-springboot场景类似spring-mvc)
   * [a. 创建公共接口并标注restful注解](#a-创建公共接口并标注restful注解)
   * [b. 服务端编写业务逻辑并启动server](#b-服务端编写业务逻辑并启动server)
   * [c. 客户端注解方式调用服务端](#c-客户端注解方式调用服务端)
