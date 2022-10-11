@@ -180,5 +180,165 @@ public class BrpcProtoConsumer {
 }
 ```
 # 2. SpringBoot场景（类似Spring MVC）
+使用Starlight实现Spring Rest能力，并使用注解暴露Starlight服务。
 
+示例中SpringBootConsumerApp基于Starlight对外暴露restful端点
+
+`maven依赖`
+```xml
+<dependency>
+    <groupId>com.baidu.cloud</groupId>
+    <artifactId>spring-cloud-starter-baidu-starlight</artifactId>
+    <version>${最新版本}</version>
+</dependency>
+```
+`配置信息`
+```yaml
+starlight:
+  server:
+    enable: true
+    port: 8666
+```
+## a. 定义restful接口
+[UserRestService](https://github.com/baidu/starlight/blob/main/examples/spring-boot-examples/springboot-demo-consumer/src/main/java/com/baidu/cloud/demo/consumer/service/UserRestService.java)
+```java
+// 使用com.baidu.cloud.thirdparty中的注解
+import com.baidu.cloud.thirdparty.springframework.web.bind.annotation.GetMapping;
+import com.baidu.cloud.thirdparty.springframework.web.bind.annotation.RequestMapping;
+import com.baidu.cloud.thirdparty.springframework.web.bind.annotation.RequestParam;
+
+@RequestMapping("/user")
+public interface UserRestService {
+  @GetMapping
+  User getUser(@RequestParam("userId") Long userId);
+}
+```
+## b. 编写业务逻辑并启动server
+`编写业务逻辑` [UserRestServiceImpl](https://github.com/baidu/starlight/blob/main/examples/spring-boot-examples/springboot-demo-consumer/src/main/java/com/baidu/cloud/demo/consumer/service/impl/UserRestServiceImpl.java)
+```java
+@RpcService // 使用注解暴露服务
+public class UserRestServiceImpl implements UserRestService {
+  @Autowire
+  private UserService userService;
+
+  @Override
+  public User getUser(Long userId) {
+    return userService.getUser(userId);
+  }
+}
+```
+`启动server`
+```java
+@SpringBootApplication
+@StarlightScan // 扫描@RpcService暴露的服务
+public class SpringBootConsumerApp {
+
+  public static void main(String[] args) {
+    SpringApplication.run(SpringBootConsumerApp.class, args);
+  }
+
+}
+```
+## c. 使用curl命令调用
+```shell
+curl localhost:8666/user?userId=1
+```
 # 3. SpringCloud场景（完整的微服务应用）
+使用consul做注册中心，包含服务发现、负载均衡、集群容错等的微服务应用。
+
+`maven依赖`
+```xml
+<dependency>
+    <groupId>com.baidu.cloud</groupId>
+    <artifactId>spring-cloud-starter-baidu-starlight</artifactId>
+    <version>${最新版本}</version>
+</dependency>
+
+<dependency>
+    <groupId>org.springframework.cloud</groupId>
+    <artifactId>spring-cloud-starter-consul-discovery</artifactId>
+    <version>2.0.1.RELEASE</version>
+</dependency>
+```
+## a. 启动consul注册中心
+**安装consul（[官方文档](https://learn.hashicorp.com/tutorials/consul/virtual-machine-gs-deploy)）**
+```shell
+# 这里以linux为例
+wget https://releases.hashicorp.com/consul/1.13.2/consul_1.13.2_linux_amd64.zip
+unzip consul_1.13.2_linux_amd64.zip
+sudo mv consul /bin
+```
+**启动consul（[官方文档](https://learn.hashicorp.com/tutorials/consul/get-started-agent)）**
+```shell
+# 测试模式启动
+consul agent -dev
+```
+ui后台 http://localhost:8500/ui
+## b. 为服务端和消费端创建公共接口
+```java
+public interface UserService {
+    User getUser(Long userId);
+}
+```
+## c. 服务端启动并注册
+服务端的业务逻辑实现同上SpringBoot场景
+`配置信息`
+```yaml
+# 仅展示必要部分
+# starlight server
+starlight:
+  server:
+    enable: true
+    port: 8999
+spring:
+  application:
+    name: springcloud-demo-provider # 注册服务名
+  cloud:
+    consul:
+      host: localhost # consul注册中心地址
+      port: 8500
+```
+`启动服务`
+```java
+@SpringBootApplication
+@EnableDiscoveryClient // 使用注册发现能力
+@StarlightScan
+public class SpringCloudProviderApp {
+
+    public static void main(String[] args) {
+        SpringApplication.run(SpringCloudProviderApp.class, args);
+    }
+}
+```
+## d. 客户端发现服务并调用
+`配置信息`
+```yaml
+# 仅展示服务发现部分
+spring:
+  cloud:
+    consul:
+      host: localhost # consul注册中心地址
+      port: 8500
+```
+`启动服务`
+```java
+@SpringBootApplication
+@EnableDiscoveryClient // 进行服务发现
+@StarlightScan
+public class SpringCloudConsumerApp {
+
+    public static void main(String[] args) {
+        SpringApplication.run(SpringCloudConsumerApp.class, args);
+    }
+}
+```
+`发现并调用`
+默认的服务发现行为将从localhost:8500发现服务实例
+```java
+@RpcProxy(name = "springcloud-demo-provider") // 指定服务端名称
+private UserService userService;
+
+public User getUser(Long userId) {
+    return userService.getUser(userId);
+}
+```
