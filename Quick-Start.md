@@ -8,7 +8,14 @@
     - [b. 客户端创建公共接口](#b-客户端创建公共接口)
     - [c. 客户端创建并发起调用](#c-客户端创建并发起调用-1)
 - [2. SpringBoot场景（类似Spring MVC）](#2-springboot场景类似spring-mvc)
+  - [a. 定义restful接口](#a-定义restful接口)
+  - [b. 编写业务逻辑并启动server](#b-编写业务逻辑并启动server)
+  - [c. 使用curl命令调用](#c-使用curl命令调用)
 - [3. SpringCloud场景（完整的微服务应用）](#3-springcloud场景完整的微服务应用)
+  - [a. 启动consul注册中心](#a-启动consul注册中心)
+  - [b. 为服务端和消费端创建公共接口](#b-为服务端和消费端创建公共接口)
+  - [c. 服务端启动并注册](#c-服务端启动并注册)
+  - [d. 客户端发现服务并调用](#d-客户端发现服务并调用)
 # 1. 非Spring场景（例如Spark，或者更编程化的控制RPC通信）
 `maven依赖`
 ``` xml
