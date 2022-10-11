@@ -1,21 +1,24 @@
-- [1. 非Spring场景（例如Spark，或者更编程化的控制RPC通信）](#1-非spring场景例如spark或者更编程化的控制rpc通信)
-  - [1.1 不使用protoc编译](#11-不使用protoc编译)
-    - [a. 为服务端和消费端创建公共接口](#a-为服务端和消费端创建公共接口)
-    - [b. 服务端编写业务逻辑并启动](#b-服务端编写业务逻辑并启动)
-    - [c. 客户端创建并发起调用](#c-客户端创建并发起调用)
-  - [1.2 使用protoc编译](#12-使用protoc编译)
-    - [a. 添加maven插件](#a-添加maven插件)
-    - [b. 客户端创建公共接口](#b-客户端创建公共接口)
-    - [c. 客户端创建并发起调用](#c-客户端创建并发起调用-1)
-- [2. SpringBoot场景（类似Spring MVC）](#2-springboot场景类似spring-mvc)
-  - [a. 定义restful接口](#a-定义restful接口)
-  - [b. 编写业务逻辑并启动server](#b-编写业务逻辑并启动server)
-  - [c. 使用curl命令调用](#c-使用curl命令调用)
-- [3. SpringCloud场景（完整的微服务应用）](#3-springcloud场景完整的微服务应用)
-  - [a. 启动consul注册中心](#a-启动consul注册中心)
-  - [b. 为服务端和消费端创建公共接口](#b-为服务端和消费端创建公共接口)
-  - [c. 服务端启动并注册](#c-服务端启动并注册)
-  - [d. 客户端发现服务并调用](#d-客户端发现服务并调用)
+<!-- TOC -->
+* [1. 非Spring场景（例如Spark，或者更编程化的控制RPC通信）](#1-springsparkrpc)
+  * [1.1 不使用protoc编译](#11-protoc)
+    * [a. 为服务端和消费端创建公共接口](#a-)
+    * [b. 服务端编写业务逻辑并启动](#b-)
+    * [c. 客户端创建并发起调用](#c-)
+  * [1.2 使用protoc编译](#12-protoc)
+    * [a. 添加maven插件](#a-maven)
+    * [b. 客户端创建公共接口](#b-)
+    * [c. 客户端创建并发起调用](#c-)
+* [2. SpringBoot场景（类似Spring MVC）](#2-springbootspring-mvc)
+  * [a. 创建公共接口并标注restful注解](#a-restful)
+  * [b. 服务端编写业务逻辑并启动server](#b-server)
+  * [c. 客户端注解方式调用服务端](#c-)
+  * [d. curl命令直接调用服务端](#d-curl)
+* [3. SpringCloud场景（完整的微服务应用）](#3-springcloud)
+  * [a. 启动consul注册中心](#a-consul)
+  * [b. 为服务端和消费端创建公共接口](#b-)
+  * [c. 服务端启动并注册](#c-)
+  * [d. 客户端发现服务并调用](#d-)
+<!-- TOC -->
 # 1. 非Spring场景（例如Spark，或者更编程化的控制RPC通信）
 `maven依赖`
 ``` xml
@@ -187,9 +190,9 @@ public class BrpcProtoConsumer {
 }
 ```
 # 2. SpringBoot场景（类似Spring MVC）
-使用Starlight实现Spring Rest能力，并使用注解暴露Starlight服务。
+使用Starlight实现Spring Rest能力，并使用注解暴露与访问Starlight服务。
 
-示例中SpringBootConsumerApp基于Starlight对外暴露restful端点
+示例中SpringBootProviderApp单端口对外暴露restful端点与brpc端点，SpringBootConsumerApp通过springrest与brpc协议访问。
 
 `maven依赖`
 ```xml
@@ -199,15 +202,8 @@ public class BrpcProtoConsumer {
     <version>${最新版本}</version>
 </dependency>
 ```
-`配置信息`
-```yaml
-starlight:
-  server:
-    enable: true
-    port: 8666
-```
-## a. 定义restful接口
-[UserRestService](https://github.com/baidu/starlight/blob/main/examples/spring-boot-examples/springboot-demo-consumer/src/main/java/com/baidu/cloud/demo/consumer/service/UserRestService.java)
+## a. 创建公共接口并标注restful注解
+[UserService](https://github.com/baidu/starlight/blob/main/examples/demo-api/src/main/java/com/baidu/cloud/demo/api/UserService.java)
 ```java
 // 使用com.baidu.cloud.thirdparty中的注解
 import com.baidu.cloud.thirdparty.springframework.web.bind.annotation.GetMapping;
@@ -215,16 +211,23 @@ import com.baidu.cloud.thirdparty.springframework.web.bind.annotation.RequestMap
 import com.baidu.cloud.thirdparty.springframework.web.bind.annotation.RequestParam;
 
 @RequestMapping("/user")
-public interface UserRestService {
+public interface UserService {
   @GetMapping
   User getUser(@RequestParam("userId") Long userId);
 }
 ```
-## b. 编写业务逻辑并启动server
-`编写业务逻辑` [UserRestServiceImpl](https://github.com/baidu/starlight/blob/main/examples/spring-boot-examples/springboot-demo-consumer/src/main/java/com/baidu/cloud/demo/consumer/service/impl/UserRestServiceImpl.java)
+## b. 服务端编写业务逻辑并启动server
+`配置信息`
+```yaml
+starlight:
+  server:
+    enable: true
+    port: 8777
+```
+`编写业务逻辑` [UserServiceImpl](https://github.com/baidu/starlight/blob/main/examples/spring-boot-examples/springboot-demo-provider/src/main/java/com/baidu/cloud/demo/provider/service/UserServiceImpl.java)
 ```java
 @RpcService // 使用注解暴露服务
-public class UserRestServiceImpl implements UserRestService {
+public class UserServiceImpl implements UserRestService {
   @Autowire
   private UserService userService;
 
@@ -235,9 +238,22 @@ public class UserRestServiceImpl implements UserRestService {
 }
 ```
 `启动server`
+
+无需额外配置，启动即在单端口上同时暴露restful端点与brpc端点
 ```java
 @SpringBootApplication
-@StarlightScan // 扫描@RpcService暴露的服务
+@StarlightScan // 作为server使用，扫描@RpcService暴露服务
+public class SpringBootProviderApp {
+
+  public static void main(String[] args) {
+    SpringApplication.run(SpringBootProviderApp.class, args);
+  }
+}
+```
+## c. 客户端注解方式调用服务端
+```java
+// 启动consumer
+@SpringBootApplication
 public class SpringBootConsumerApp {
 
   public static void main(String[] args) {
@@ -245,10 +261,22 @@ public class SpringBootConsumerApp {
   }
 
 }
+// consumer调用
+@RpcProxy(remoteUrl = "localhost:8777", protocol = "brpc") // 使用注解引用服务，指定服务端IP Port，采用brpc协议调用
+private UserService userService;
+
+@RpcPorxy(remoteUrl = "localhost:8777", protocol = "springrest") // 使用注解引用服务，指定服务端IP Port，采用springrest(http)协议调用
+private UserService restUserService;
+
+public User getUser(Long userId){
+        // 发起调用
+        restUserService.getUser(userId);
+        return userService.getUser(userId);
+}
 ```
-## c. 使用curl命令调用
+## d. curl命令直接调用服务端
 ```shell
-curl localhost:8666/user?userId=1
+curl localhost:8777/user?userId=1
 ```
 # 3. SpringCloud场景（完整的微服务应用）
 使用consul做注册中心，包含服务发现、负载均衡、集群容错等的微服务应用。
@@ -310,7 +338,7 @@ spring:
 ```java
 @SpringBootApplication
 @EnableDiscoveryClient // 使用注册发现能力
-@StarlightScan
+@StarlightScan // 作为server使用，扫描@RpcService暴露服务
 public class SpringCloudProviderApp {
 
     public static void main(String[] args) {
@@ -332,7 +360,7 @@ spring:
 ```java
 @SpringBootApplication
 @EnableDiscoveryClient // 进行服务发现
-@StarlightScan
+@StarlightScan // 作为server使用，扫描@RpcService暴露服务
 public class SpringCloudConsumerApp {
 
     public static void main(String[] args) {
