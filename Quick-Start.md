@@ -203,6 +203,7 @@ public class BrpcProtoConsumer {
 </dependency>
 ```
 ## a. 创建公共接口并标注restful注解
+`如果不需要暴露Spring MVC Rest协议，那么不需要配置该注解`
 [UserService](https://github.com/baidu/starlight/blob/main/examples/demo-api/src/main/java/com/baidu/cloud/demo/api/UserService.java)
 ```java
 // 使用com.baidu.cloud.thirdparty中的注解
