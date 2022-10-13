@@ -203,10 +203,12 @@ public class BrpcProtoConsumer {
 </dependency>
 ```
 ## a. 创建公共接口并标注restful注解
-`如果不需要暴露Spring MVC Rest协议，那么不需要配置该注解`
 [UserService](https://github.com/baidu/starlight/blob/main/examples/demo-api/src/main/java/com/baidu/cloud/demo/api/UserService.java)
+
+`不使用rest协议则无需添加@RequestMapping等注解`
+
 ```java
-// 使用com.baidu.cloud.thirdparty中的注解
+// 使用com.baidu.cloud.thirdparty中的注解, 不使用rest协议则无需添加
 import com.baidu.cloud.thirdparty.springframework.web.bind.annotation.GetMapping;
 import com.baidu.cloud.thirdparty.springframework.web.bind.annotation.RequestMapping;
 import com.baidu.cloud.thirdparty.springframework.web.bind.annotation.RequestParam;
